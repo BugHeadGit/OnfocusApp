@@ -1,0 +1,36 @@
+name: Build Onfocus
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          mkdir dist, classes
+          g++ -std=c++17 -O2 -municode -static engine/engine.cpp -o dist/onfocus-engine.exe
+          if ($LASTEXITCODE) { exit 1 }
+          javac -encoding UTF-8 -d classes app/Onfocus.java
+          if ($LASTEXITCODE) { exit 1 }
+          copy assets/logo.png classes/
+          jar --create --file dist/onfocus.jar --main-class Onfocus -C classes .
+          choco install ffmpeg -y
+          copy C:\ProgramData\chocolatey\lib\ffmpeg\tools\ffmpeg\bin\ffmpeg.exe dist/
+          jpackage --type app-image --name Onfocus --input dist --main-jar onfocus.jar --icon assets/onfocus.ico --dest out
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Rilis file download
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path out/Onfocus -DestinationPath Onfocus-Windows.zip
+          gh release create "v1.0.${{ github.run_number }}" Onfocus-Windows.zip --title "Onfocus 1.0.${{ github.run_number }}" --notes "Unduh Onfocus-Windows.zip, ekstrak, lalu jalankan Onfocus.exe."
