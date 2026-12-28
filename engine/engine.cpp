@@ -68,8 +68,8 @@ int wmain(int argc, wchar_t** argv) {
         }
         std::wstring out = dir + L"\\Onfocus-" + stamp + L"-bagian" + std::to_wstring(part) + L".mkv";
         std::wstring cmd = L"\"" + ffmpeg + L"\" -y -hide_banner -loglevel warning"
-            L" -thread_queue_size 1024 -f gdigrab -framerate " + fps + L" -i desktop";
-        if (mic != L"-") cmd += L" -thread_queue_size 1024 -f dshow -i audio=\"" + mic + L"\" -c:a aac -b:a 160k";
+            L" -f gdigrab -framerate " + fps + L" -i desktop";
+        if (mic != L"-") cmd += L" -f dshow -i audio=\"" + mic + L"\" -c:a aac -b:a 160k";
         cmd += L" -vf scale=trunc(iw/2)*2:trunc(ih/2)*2 -c:v libx264 -preset ultrafast -crf 23"
                L" -pix_fmt yuv420p -flush_packets 1 \"" + out + L"\"";
 
